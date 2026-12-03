@@ -34,6 +34,8 @@ tarball : dracut-nmbl-$(VERSION).tar.xz
 clean :
 	@rm -vf dracut-nmbl-$(VERSION).tar.xz
 
+include tests/Makefile.tests.mk
+
 .PHONY: all install clean tarball
 
 # vim:ft=make
