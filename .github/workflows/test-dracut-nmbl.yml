@@ -1,0 +1,55 @@
+name: dracut-nmbl Tests
+
+on:
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-dracut-nmbl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: fedora:latest
+      options: --privileged
+
+    steps:
+      - name: Install needed packages
+        run: |
+          dnf install -y \
+            git \
+            bash \
+            dracut \
+            grub2-emu \
+            kernel-core \
+            kexec-tools \
+            systemd \
+            e2fsprogs \
+            gcc \
+            glibc-static \
+            libxcrypt-static \
+            cpio \
+            gzip \
+            qemu-system-x86 \
+            socat \
+            tesseract \
+            tesseract-langpack-eng \
+            util-linux \
+            findutils
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run dracut-nmbl tests
+        run: |
+          DEBUG=
+          if [ "${{ runner.debug }}" = "1" ]; then
+            DEBUG="-v"
+          fi
+
+          KVER="$(rpm -q kernel-core --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' | tail -n 1)"
+
+          make -f tests/Makefile.tests.mk test KVER="$KVER" DEBUG="$DEBUG"
